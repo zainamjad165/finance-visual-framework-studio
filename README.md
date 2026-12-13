@@ -1,36 +1,40 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Mintframe — Finance Visual Framework Studio
 
-## Getting Started
+Mintframe turns short personal-finance scripts into editable, creator-ready framework diagrams. The demo parser and all six templates work locally without an API key.
 
-First, run the development server:
+## Features
+
+- **Script to framework:** Paste a script or choose a preloaded budget, emergency-fund, or compound-growth sample. The local parser classifies the topic and extracts percentage, currency, and time figures into a structured diagram.
+- **Six-template vault:** 50/30/20 budget, six-step emergency fund, debt snowball vs. avalanche, compound growth, paycheck allocation, and net-worth milestones.
+- **Live customizer:** Edit the title, subtitle, labels, and figures; choose an accent/canvas color, currency symbol, and 16:9 or 9:16 layout.
+- **One-click exports:** Download clean SVG or 2× PNG files generated in the browser.
+- **Optional AI adapter:** Configure an OpenAI-compatible chat-completions API for script interpretation. The browser never receives the API key.
+
+## Requirements
+
+- Node.js 20.9 or newer
+- npm
+
+## Run locally
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Verify
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run lint
+npm run build
+```
 
-## Learn More
+## Optional AI configuration
 
-To learn more about Next.js, take a look at the following resources:
+Copy `.env.example` to `.env.local` and set `AI_API_KEY`. `AI_BASE_URL` and `AI_MODEL` support OpenAI-compatible providers. Without a key, `/api/parse-script` uses deterministic local parsing and all templates, editing, and exports remain available.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Notes
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Creator edits are stored in browser state and reset on reload. Finance figures and example investment growth are illustrative, not financial advice or a guarantee of future performance. Review claims and numbers before publishing.
