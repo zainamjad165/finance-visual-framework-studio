@@ -42,19 +42,17 @@ Open **Brand kits** to configure or apply a channel preset across every storyboa
 
 ## Free and Lifetime Pro
 
-The client-side freemium system requires no backend:
-
 - Free users get 3 standard single-slide PNG exports per month. Credits reset automatically by calendar month and are stored in `localStorage`; free PNG files include `Made with Finance Visual Studio` in the corner.
 - Lifetime Pro unlocks unlimited exports, ZIP, transparent PNG, WebM, custom Brand Kits, and watermark removal. The `Upgrade to Pro` modal opens for gated actions or when monthly credits run out.
-- Enter a valid license key to save `isPro: true` on the current device. The default local key is `FVS-PRO-2026`; set `NEXT_PUBLIC_PRO_UNLOCK_CODES` to a comma-separated list of keys if needed.
+- Pro unlocks with a unique license key issued by Gumroad. `POST /api/verify-license` checks the key with Gumroad using the server-side `GUMROAD_PRODUCT_ID` Worker variable. Verified keys are saved in this browser and checked again when the studio opens.
 - **Preview Pro (5 Mins)** activates a one-time, 5-minute local trial. It is stored in `localStorage` and cannot be restarted on that device.
 - The checkout CTA uses `NEXT_PUBLIC_CHECKOUT_URL` when set, otherwise it opens the configured Gumroad checkout.
 
 ## Local data and privacy
 
-The storyboard draft, saved brand kits, Pro license, trial, and free export credits use browser `localStorage`; they are not synced to an account or server and may be cleared with browser data. Export a ZIP to keep a portable copy. The storyboard splitter is deterministic and runs in the browser without sending scripts to an AI service.
+The storyboard draft, saved brand kits, verified Gumroad license key, trial, and free export credits use browser `localStorage`; they are not synced to an account and may be cleared with browser data. The license key is sent to Gumroad's verification endpoint when Pro is activated and when the studio opens. Export a ZIP to keep a portable copy. The storyboard splitter is deterministic and runs in the browser without sending scripts to an AI service.
 
-An optional OpenAI-compatible single-framework endpoint remains available at `POST /api/parse-script`. To configure it, copy `.env.example` to `.env.local` and set `AI_API_KEY`; `AI_BASE_URL` and `AI_MODEL` can be adjusted. Keep the key server-side. The public checkout and license variables are intentionally client-side and are not secret.
+An optional OpenAI-compatible single-framework endpoint remains available at `POST /api/parse-script`. To configure it, copy `.env.example` to `.env.local` and set `AI_API_KEY`; `AI_BASE_URL` and `AI_MODEL` can be adjusted. Keep the key server-side. `NEXT_PUBLIC_CHECKOUT_URL` is public. `GUMROAD_PRODUCT_ID` is read only by the server route.
 
 ## Verify
 
@@ -67,7 +65,9 @@ npm run build
 
 `wrangler.jsonc` defines the deployed Worker as `finance-visual-framework-studio`. Its `WORKER_SELF_REFERENCE` service binding uses the exact same Worker name. The Cloudflare OpenNext adapter generates `.open-next/worker.js` and `.open-next/assets` from the Next.js build.
 
-For Cloudflare Workers Builds, set the **Build command** to `npm run build:worker` and the **Deploy command** to `npx wrangler deploy`. The adapter build command runs `next build` and prepares the Worker output before Wrangler deploys it. Set `NEXT_PUBLIC_CHECKOUT_URL` and `NEXT_PUBLIC_PRO_UNLOCK_CODES` as build variables if you need to override their source defaults.
+For Cloudflare Workers Builds, set the **Build command** to `npm run build:worker` and the **Deploy command** to `npx wrangler deploy`. The adapter build command runs `next build` and prepares the Worker output before Wrangler deploys it. Set `NEXT_PUBLIC_CHECKOUT_URL` as a build variable if you need to override its default. Add `GUMROAD_PRODUCT_ID` under the deployed Worker's **Settings → Variables and Secrets** so the verification route can read it at runtime.
+
+In Gumroad, enable the product's license keys from **Content → Insert → License key** and copy the product ID shown in that license-key block. Set that ID as the Worker's `GUMROAD_PRODUCT_ID` variable. Gumroad then issues each buyer a unique key for the receipt and product content.
 
 Run `npm run preview` to preview locally in the Workers runtime or `npm run deploy` to build and deploy from a machine authenticated with Wrangler.
 
@@ -75,7 +75,7 @@ The public checkout and license defaults are:
 
 ```env
 NEXT_PUBLIC_CHECKOUT_URL=https://zainamjad3.gumroad.com/l/fxfvog
-NEXT_PUBLIC_PRO_UNLOCK_CODES=FVS-PRO-2026
+GUMROAD_PRODUCT_ID=<copy from the Gumroad License key block>
 ```
 
 All figures are illustrative, not financial advice, investment recommendations, or guarantees of future returns. Review each scene and its assumptions before publishing.

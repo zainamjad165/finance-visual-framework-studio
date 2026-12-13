@@ -4,6 +4,9 @@
   "name": "finance-visual-framework-studio",
   "compatibility_date": "2026-12-12",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "vars": {
+    "GUMROAD_PRODUCT_ID": "Nz2XaKVnOCSR9Qd8KCAPsA=="
+  },
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"

@@ -66,17 +66,31 @@ const sampleOptions: { id: keyof typeof sampleScripts; label: string }[] = [
 const accentPresets = ["#4f8065", "#b5734f", "#547c9e", "#6e6694"];
 const DRAFT_KEY = "mintframe-storyboard-draft-v2";
 const BRAND_KITS_KEY = "mintframe-brand-kits-v1";
-const PLAN_KEY = "mintframe-pro-plan-v1";
+const PLAN_KEY = "fvs-gumroad-license-v1";
 const FREE_EXPORTS_KEY = "fvs-free-exports-v1";
 const TRIAL_KEY = "fvs-pro-trial-v1";
 const FREE_EXPORT_LIMIT = 3;
 const checkoutUrl = process.env.NEXT_PUBLIC_CHECKOUT_URL || "https://zainamjad3.gumroad.com/l/fxfvog";
-const unlockCodes = (process.env.NEXT_PUBLIC_PRO_UNLOCK_CODES || "FVS-PRO-2026")
-  .split(",")
-  .map((code) => code.trim().toLowerCase())
-  .filter(Boolean);
-
 type ParseSource = "mock" | "template" | "storyboard";
+
+async function verifyGumroadLicense(licenseKey: string) {
+  const response = await fetch("/api/verify-license", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ licenseKey }),
+  });
+  const result: unknown = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    const message = typeof result === "object" && result !== null && "error" in result &&
+      typeof result.error === "string"
+      ? result.error
+      : "Gumroad could not verify this license. Please try again.";
+    throw new Error(message);
+  }
+
+  return typeof result === "object" && result !== null && "valid" in result && result.valid === true;
+}
 
 function currentMonthKey() {
   const now = new Date();
@@ -322,6 +336,8 @@ export function Studio() {
   const [isHydrated, setIsHydrated] = useState(false);
   const [storageWarning, setStorageWarning] = useState("");
   const [isPro, setIsPro] = useState(false);
+  const [savedLicenseKey, setSavedLicenseKey] = useState("");
+  const [isVerifyingLicense, setIsVerifyingLicense] = useState(false);
   const [trialUntil, setTrialUntil] = useState(0);
   const [isTrialActive, setIsTrialActive] = useState(false);
   const [trialUsed, setTrialUsed] = useState(false);
@@ -393,9 +409,9 @@ export function Studio() {
         const storedPlan = window.localStorage.getItem(PLAN_KEY);
         if (storedPlan) {
           const parsed: unknown = JSON.parse(storedPlan);
-          if (typeof parsed === "object" && parsed !== null && "isPro" in parsed && parsed.isPro === true) {
-            setIsPro(true);
-            setRemoveWatermark(true);
+          if (typeof parsed === "object" && parsed !== null && "licenseKey" in parsed &&
+              typeof parsed.licenseKey === "string" && parsed.licenseKey.trim().length > 0) {
+            setSavedLicenseKey(parsed.licenseKey.trim());
           }
         }
 
@@ -430,6 +446,34 @@ export function Studio() {
     }, 0);
     return () => window.clearTimeout(timer);
   }, []);
+
+  useEffect(() => {
+    if (!isHydrated || !savedLicenseKey) return;
+    let cancelled = false;
+
+    void (async () => {
+      try {
+        const valid = await verifyGumroadLicense(savedLicenseKey);
+        if (cancelled) return;
+        if (valid) {
+          setIsPro(true);
+          setRemoveWatermark(true);
+        } else {
+          window.localStorage.removeItem(PLAN_KEY);
+          setSavedLicenseKey("");
+          setIsPro(false);
+          setRemoveWatermark(false);
+          setNotice("The saved Gumroad license was not accepted. Enter the key from your receipt to unlock Pro.");
+        }
+      } catch {
+        if (!cancelled) {
+          setNotice("Could not recheck your saved Gumroad license. Open Upgrade to Pro and try again.");
+        }
+      }
+    })();
+
+    return () => { cancelled = true; };
+  }, [isHydrated, savedLicenseKey]);
 
   useEffect(() => {
     if (!isHydrated) return;
@@ -481,24 +525,37 @@ export function Studio() {
     setIsUpgradeModalOpen(true);
   }
 
-  function activateLicense() {
-    const key = licenseKey.trim().toLowerCase();
-    if (!key || !unlockCodes.includes(key)) {
-      setLicenseError("That license key is not valid. Check the key and try again.");
+  async function activateLicense() {
+    const key = licenseKey.trim();
+    if (!key) {
+      setLicenseError("Enter the license key from your Gumroad receipt.");
       return;
     }
-    try {
-      window.localStorage.setItem(PLAN_KEY, JSON.stringify({ isPro: true }));
-    } catch {
-      setLicenseError("Local storage is unavailable, so this device could not be unlocked.");
-      return;
-    }
-    setIsPro(true);
-    setRemoveWatermark(true);
-    setLicenseKey("");
+    setIsVerifyingLicense(true);
     setLicenseError("");
-    setIsUpgradeModalOpen(false);
-    setToast("Lifetime Pro unlocked on this device.");
+    try {
+      const valid = await verifyGumroadLicense(key);
+      if (!valid) {
+        setLicenseError("That key was not found for this Gumroad product. Check your receipt and try again.");
+        return;
+      }
+      try {
+        window.localStorage.setItem(PLAN_KEY, JSON.stringify({ licenseKey: key }));
+      } catch {
+        setLicenseError("Local storage is unavailable, so this device could not save the license.");
+        return;
+      }
+      setIsPro(true);
+      setRemoveWatermark(true);
+      setLicenseKey("");
+      setLicenseError("");
+      setIsUpgradeModalOpen(false);
+      setToast("Gumroad license verified. Pro is unlocked in this browser.");
+    } catch (caught) {
+      setLicenseError(caught instanceof Error ? caught.message : "Gumroad could not verify this license. Try again.");
+    } finally {
+      setIsVerifyingLicense(false);
+    }
   }
 
   function startTrial() {
@@ -1124,14 +1181,14 @@ export function Studio() {
             </div>
             <a className="checkout-cta" href={checkoutUrl} target="_blank" rel="noopener noreferrer">Get Lifetime Pro Access — $19 <ArrowRight size={15} /></a>
             <div className="license-section">
-              <label htmlFor="license-key">Already bought? Enter License Key</label>
-              <div><input id="license-key" aria-label="License Key" value={licenseKey} maxLength={80} placeholder="FVS-PRO-2026" onChange={(event) => setLicenseKey(event.target.value)} /><button onClick={activateLicense}>Unlock Pro</button></div>
+              <label htmlFor="license-key">Already purchased? Enter your Gumroad license key</label>
+              <div><input id="license-key" aria-label="Gumroad license key" value={licenseKey} maxLength={256} placeholder="Paste the key from your Gumroad receipt" onChange={(event) => setLicenseKey(event.target.value)} /><button onClick={activateLicense} disabled={isVerifyingLicense}>{isVerifyingLicense ? "Checking…" : "Unlock Pro"}</button></div>
               {licenseError && <p role="alert">{licenseError}</p>}
             </div>
             <button className="trial-button" onClick={startTrial} disabled={trialUsed}>
               <Clapperboard size={15} /> {trialUsed ? "Preview Pro already used" : "Preview Pro (5 Mins)"}
             </button>
-            <small className="upgrade-privacy">No account or backend required. Your license and draft stay in this browser.</small>
+            <small className="upgrade-privacy">Gumroad checks your license. Pro stays unlocked in this browser.</small>
           </section>
         </div>
       )}
