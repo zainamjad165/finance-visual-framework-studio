@@ -87,7 +87,18 @@ function money(value: number, currency: string) {
 }
 
 function displayValue(value: string, currency: string) {
-  return value.replace(/^(?:[$€£¥]|PKR|INR|AED|CAD)(?=\s*[\d.,])/i, currency);
+  return value.replace(/^(?:[$€£¥]|PKR|INR|AED|CAD)(?=\s*[\d.,])/i, currencyLabel(currency));
+}
+
+function currencyLabel(currency: string) {
+  return /^[A-Z]{3}$/.test(currency) ? `${currency} ` : currency;
+}
+
+function displayLabel(value: string, currency: string) {
+  return value.replace(
+    /(^|[^A-Za-z0-9])(?:[$€£¥]|PKR|INR|AED|CAD)\s*(?=[\d.,])/gi,
+    (_match, prefix: string) => `${prefix}${currencyLabel(currency)}`,
+  );
 }
 
 function countProps(value: string, currency: string) {
@@ -199,6 +210,7 @@ export function FinanceDiagram({
     : font === "tabular-mono"
       ? '"Courier New", monospace'
       : "Arial, Helvetica, sans-serif";
+  const displayLabels = template.labels.map((label) => displayLabel(label, currency));
 
   function renderHeader() {
     const top = isStacked ? 53 : 64;
@@ -248,11 +260,11 @@ export function FinanceDiagram({
               <g key={index}>
                 <rect x={start} y={275} width={visibleWidth} height={112} rx={12} fill={colors[index]} data-animated="bar" data-full-width={visibleWidth} />
                 <SvgText x={start + segmentWidth / 2 - 2} y={319} size={33} fill="#fff" weight={700} anchor="middle" {...countProps(value, currency)} progress={animationProgress}>{value}</SvgText>
-                <SvgText x={start + segmentWidth / 2 - 2} y={359} size={13} fill="#ffffffdf" anchor="middle">{template.labels[index] ?? "Category"}</SvgText>
+                <SvgText x={start + segmentWidth / 2 - 2} y={359} size={13} fill="#ffffffdf" anchor="middle">{displayLabels[index] ?? "Category"}</SvgText>
               </g>
             );
           })}
-          {template.labels.slice(0, 3).map((label, index) => {
+          {displayLabels.slice(0, 3).map((label, index) => {
             const percent = percentages[index] ?? 0;
             const monthlyAmount = takeHome * percent / 100;
             const xCard = 75 + index * 352;
@@ -272,7 +284,7 @@ export function FinanceDiagram({
       return (
         <>
           <SvgText x={77} y={247} size={10} fill={muted} weight={700} letterSpacing={1}>A SIX-STEP SAVINGS LADDER</SvgText>
-          {template.labels.slice(0, 6).map((label, index) => {
+          {displayLabels.slice(0, 6).map((label, index) => {
             const x = 75 + index * 177;
             return (
               <g key={`${label}-${index}`}>
@@ -294,8 +306,8 @@ export function FinanceDiagram({
     }
     if (template.id === "debt") {
       const cards = [
-        { x: 75, label: template.labels[0] ?? "Snowball", caption: "PAY THE SMALLEST BALANCE FIRST", color: pale, amount: displayValue(template.values[0] ?? "$2,400", currency), detail: "Build momentum with each payoff.", note: "Small wins can help you stay on track." },
-        { x: 615, label: template.labels[1] ?? "Avalanche", caption: "TARGET THE HIGHEST INTEREST", color: "#f7f3e8", amount: displayValue(template.values[1] ?? "19.9%", currency), detail: "Prioritize the highest-rate balance.", note: "May reduce interest paid over time." },
+        { x: 75, label: displayLabels[0] ?? "Snowball", caption: "PAY THE SMALLEST BALANCE FIRST", color: pale, amount: displayValue(template.values[0] ?? "$2,400", currency), detail: "Build momentum with each payoff.", note: "Small wins can help you stay on track." },
+        { x: 615, label: displayLabels[1] ?? "Avalanche", caption: "TARGET THE HIGHEST INTEREST", color: "#f7f3e8", amount: displayValue(template.values[1] ?? "19.9%", currency), detail: "Prioritize the highest-rate balance.", note: "May reduce interest paid over time." },
       ];
       return (
         <>
@@ -345,7 +357,7 @@ export function FinanceDiagram({
       return (
         <>
           <SvgText x={77} y={247} size={10} fill={muted} weight={700} letterSpacing={1}>A SAMPLE MONTHLY TAKE-HOME: {money(takeHome, currency)}</SvgText>
-          {template.labels.slice(0, 4).map((label, index) => {
+          {displayLabels.slice(0, 4).map((label, index) => {
             const x = 75 + index * 265;
             const colors = [accent, warm, blue, mixColor(accent, "#d8b8b2", 0.45)];
             const amount = takeHome * safeNumber(template.values[index] ?? "0") / 100;
@@ -367,7 +379,7 @@ export function FinanceDiagram({
       <>
         <SvgText x={77} y={247} size={10} fill={muted} weight={700} letterSpacing={1}>A JOURNEY WORTH CELEBRATING</SvgText>
         <line x1={142} x2={1057} y1={390} y2={390} stroke={mixColor(accent, paper, 0.52)} strokeWidth={4} />
-        {template.labels.slice(0, 4).map((label, index) => {
+        {displayLabels.slice(0, 4).map((label, index) => {
           const x = 155 + index * 298;
           return (
             <g key={label}>
@@ -389,7 +401,7 @@ export function FinanceDiagram({
     const cardWidth = 376;
     if (template.id === "budget") {
       const colors = [accent, warm, blue];
-      return template.labels.slice(0, 3).map((label, index) => {
+      return displayLabels.slice(0, 3).map((label, index) => {
         const y = 282 + index * 153;
         const monthly = takeHome * safeNumber(template.values[index] ?? "0") / 100;
         return (
@@ -404,7 +416,7 @@ export function FinanceDiagram({
       });
     }
     if (template.id === "emergency") {
-      return template.labels.slice(0, 6).map((label, index) => {
+      return displayLabels.slice(0, 6).map((label, index) => {
         const y = 271 + index * 82;
         return (
           <g key={label}>
@@ -421,8 +433,8 @@ export function FinanceDiagram({
     }
     if (template.id === "debt") {
       return [
-        { y: 292, label: template.labels[0] ?? "Snowball", amount: displayValue(template.values[0] ?? "$2,400", currency), detail: "Build momentum with each payoff.", color: pale, caption: "SMALLEST BALANCE FIRST" },
-        { y: 537, label: template.labels[1] ?? "Avalanche", amount: displayValue(template.values[1] ?? "19.9%", currency), detail: "Prioritize the highest rate.", color: "#f7f3e8", caption: "HIGHEST INTEREST FIRST" },
+        { y: 292, label: displayLabels[0] ?? "Snowball", amount: displayValue(template.values[0] ?? "$2,400", currency), detail: "Build momentum with each payoff.", color: pale, caption: "SMALLEST BALANCE FIRST" },
+        { y: 537, label: displayLabels[1] ?? "Avalanche", amount: displayValue(template.values[1] ?? "19.9%", currency), detail: "Prioritize the highest rate.", color: "#f7f3e8", caption: "HIGHEST INTEREST FIRST" },
       ].map((item) => (
         <g key={item.label}>
           <rect x={cardX} y={item.y} width={cardWidth} height={212} rx={15} fill={item.color} />
@@ -456,7 +468,7 @@ export function FinanceDiagram({
       );
     }
     if (template.id === "paycheck") {
-      return template.labels.slice(0, 4).map((label, index) => {
+      return displayLabels.slice(0, 4).map((label, index) => {
         const y = 282 + index * 132;
         const amount = takeHome * safeNumber(template.values[index] ?? "0") / 100;
         const colors = [accent, warm, blue, mixColor(accent, "#d8b8b2", 0.45)];
@@ -471,7 +483,7 @@ export function FinanceDiagram({
         );
       });
     }
-    return template.labels.slice(0, 4).map((label, index) => {
+    return displayLabels.slice(0, 4).map((label, index) => {
       const y = 292 + index * 129;
       return (
         <g key={label}>
@@ -491,7 +503,7 @@ export function FinanceDiagram({
     const right = left + cardWidth + 20;
     if (template.id === "budget") {
       const colors = [accent, warm, blue];
-      return template.labels.slice(0, 3).map((label, index) => {
+      return displayLabels.slice(0, 3).map((label, index) => {
         const y = 282 + index * 149;
         const percentage = safeNumber(template.values[index] ?? "0");
         const amount = takeHome * percentage / 100;
@@ -511,7 +523,7 @@ export function FinanceDiagram({
     if (template.id === "emergency") {
       return (
         <>
-          {template.labels.slice(0, 6).map((label, index) => {
+          {displayLabels.slice(0, 6).map((label, index) => {
             const x = index % 2 === 0 ? left : right;
             const y = 278 + Math.floor(index / 2) * 124;
             const amount = index === 0 ? 1000 : monthlyExpenses * [0, 1, 3, 4, 6, 12][index];
@@ -542,7 +554,7 @@ export function FinanceDiagram({
             return (
               <g key={index}>
                 <rect x={x} y={305} width={cardWidth} height={310} rx={15} fill={index === 0 ? pale : "#fff"} stroke="#e9eeea" />
-                <SvgText x={x + 22} y={341} size={11} fill={accentText} weight={700} letterSpacing={1}>{(template.labels[index] ?? (index === 0 ? "Snowball" : "Avalanche")).toUpperCase()}</SvgText>
+                <SvgText x={x + 22} y={341} size={11} fill={accentText} weight={700} letterSpacing={1}>{(displayLabels[index] ?? (index === 0 ? "Snowball" : "Avalanche")).toUpperCase()}</SvgText>
                 <SvgText x={x + 22} y={383} size={10} fill={muted} weight={600}>{index === 0 ? "SMALLEST BALANCE FIRST" : "HIGHEST INTEREST FIRST"}</SvgText>
                 <SvgText x={x + 22} y={438} size={26} fill={ink} weight={700} {...countProps(template.values[index] ?? "0", currency)} progress={animationProgress}>{displayValue(template.values[index] ?? "", currency)}</SvgText>
                 <line x1={x + 22} x2={x + cardWidth - 22} y1={466} y2={466} stroke="#e4e9e4" />
@@ -577,7 +589,7 @@ export function FinanceDiagram({
       );
     }
     const isPaycheck = template.id === "paycheck";
-    return template.labels.slice(0, 4).map((label, index) => {
+    return displayLabels.slice(0, 4).map((label, index) => {
       const x = index % 2 === 0 ? left : right;
       const y = 286 + Math.floor(index / 2) * 183;
       const percentage = safeNumber(template.values[index] ?? "0");

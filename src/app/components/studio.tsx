@@ -919,6 +919,10 @@ export function Studio() {
     setBrand((current) => ({ ...current, [key]: value }));
   }
 
+  function scrollToVault() {
+    document.getElementById("framework-vault")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   return (
     <div className="studio-app">
       <aside className="studio-sidebar">
@@ -926,13 +930,13 @@ export function Studio() {
           <span className="brand-symbol"><Clapperboard size={19} /></span>
           <span>mintframe<span className="brand-dot">.</span></span>
         </a>
-        <div className="workspace-switch"><span className="workspace-avatar">M</span><span><strong>My creator studio</strong><small>Personal workspace</small></span><ChevronDown size={15} /></div>
+        <div className="workspace-switch" aria-label="Workspace: My creator studio"><span className="workspace-avatar">M</span><span><strong>My creator studio</strong><small>Personal workspace</small></span></div>
         <div className="sidebar-label">WORKSPACE</div>
-        <button className="side-nav-item selected"><Palette size={17} /> Visual studio</button>
-        <button className="side-nav-item" onClick={() => document.getElementById("framework-vault")?.scrollIntoView({ behavior: "smooth" })}><LayoutTemplate size={17} /> Template vault <span className="template-count">06</span></button>
+        <div className="side-nav-item selected" aria-current="page"><Palette size={17} /> Visual studio</div>
+        <button className="side-nav-item" onClick={scrollToVault}><LayoutTemplate size={17} /> Template vault <span className="template-count">06</span></button>
         <div className="sidebar-divider" />
-        <div className="vault-heading"><span className="sidebar-label">QUICK START</span><button aria-label="Browse templates" onClick={() => document.getElementById("template-vault")?.scrollIntoView({ behavior: "smooth" })}><Plus size={15} /></button></div>
-        <div className="sidebar-templates" id="template-vault">
+        <div className="vault-heading"><span className="sidebar-label">QUICK START</span><button aria-label="Browse template vault" onClick={scrollToVault}><Plus size={15} /></button></div>
+        <div className="sidebar-templates" id="quick-start-templates">
           {templates.map((item) => (
             <button key={item.id} className={`template-nav ${template.id === item.id ? "active" : ""}`} onClick={() => loadTemplate(item.id)}>
               <span className={`template-mini mini-${item.id}`}><span /></span>
@@ -943,7 +947,6 @@ export function Studio() {
         </div>
         <div className="sidebar-bottom">
           <div className="upgrade-card"><span className="upgrade-icon"><Sparkles size={16} /></span><strong>Made for scroll-stopping stories.</strong><p>Clear visuals make good money ideas easier to remember.</p><span className="upgrade-tag">FREE CREATOR WORKSPACE</span></div>
-          <div className="sidebar-profile"><span className="profile-picture">JC</span><span><strong>Jamie Chen</strong><small>Finance creator</small></span><ChevronDown size={15} /></div>
         </div>
       </aside>
 
@@ -959,7 +962,6 @@ export function Studio() {
               <Sparkles size={14} /> {isPro ? "Lifetime Pro" : isTrialActive ? "Pro trial" : "Upgrade to Pro"}
             </button>
             <button className="brand-kit-trigger" onClick={() => setIsBrandDrawerOpen(true)}><Palette size={15} /> Brand kits</button>
-            <button className="avatar-small" aria-label="Jamie Chen profile">JC</button>
           </div>
         </header>
 
@@ -1068,7 +1070,7 @@ export function Studio() {
               <div className="inspector-heading"><div><span className="studio-eyebrow">MAKE IT YOURS</span><h2>Customize</h2></div><button className="reset-button" onClick={resetActiveScene}>Reset scene</button></div>
               <div className="inspector-section"><label className="control-label" htmlFor="diagram-title">Title</label><input id="diagram-title" className="text-control" value={template.title} maxLength={60} onChange={(event) => updateTemplate("title", event.target.value)} /><label className="control-label subtitle-label" htmlFor="diagram-subtitle">Subtitle</label><input id="diagram-subtitle" className="text-control" value={template.subtitle} maxLength={120} onChange={(event) => updateTemplate("subtitle", event.target.value)} /></div>
               <div className="inspector-section"><div className="control-heading"><span className="control-label">Brand colors</span><button className="inline-brand-link" onClick={() => setIsBrandDrawerOpen(true)}>Edit kit</button></div><div className="color-control-row"><div className="color-field"><label htmlFor="accent-color">Accent</label><input id="accent-color" type="color" value={brand.accent} onChange={(event) => setBrandColor("accent", event.target.value)} /><span>{brand.accent.toUpperCase()}</span></div><div className="color-field"><label htmlFor="paper-color">Background</label><input id="paper-color" type="color" value={brand.background} onChange={(event) => setBrandColor("background", event.target.value)} /><span>{brand.background.toUpperCase()}</span></div></div><div className="color-swatches">{accentPresets.map((color) => <button key={color} className={brand.accent === color ? "swatch selected" : "swatch"} style={{ backgroundColor: color }} onClick={() => setBrandColor("accent", color)} aria-label={`Set accent color ${color}`} />)}</div></div>
-              <div className="inspector-section"><div className="control-heading"><span className="control-label">Currency symbol</span></div><div className="currency-options">{currencyOptions.map((item) => <button key={item} className={brand.currency === item ? "currency-option active" : "currency-option"} onClick={() => setBrand((current) => ({ ...current, currency: item }))} aria-label={`Set currency ${item}`}>{item}</button>)}</div></div>
+              <div className="inspector-section"><div className="control-heading"><span className="control-label">Currency symbol</span></div><div className="currency-options">{currencyOptions.map((item) => <button key={item} className={brand.currency === item ? "currency-option active" : "currency-option"} onClick={() => setBrand((current) => ({ ...current, currency: item }))} aria-label={`Set currency ${item}`}>{item}</button>)}</div><p className="math-hint currency-hint">Changes currency labels only; it does not convert figures. Adjust amounts and free-text labels for your audience.</p></div>
               {(template.id === "budget" || template.id === "paycheck") && (
                 <div className="inspector-section math-controls">
                   <label className="control-label" htmlFor="take-home-amount">Monthly take-home</label>
@@ -1128,7 +1130,7 @@ export function Studio() {
             </aside>
           </div>
 
-          <section className="vault-section" id="framework-vault"><div className="vault-section-heading"><div><span className="studio-eyebrow">START WITH A PROVEN STORY</span><h2>Framework vault <span>6 ready-to-edit templates</span></h2></div><button onClick={() => document.getElementById("template-vault")?.scrollIntoView({ behavior: "smooth" })}>Browse all <ArrowRight size={14} /></button></div><div className="vault-grid">{templates.map((item) => <button key={item.id} className={`vault-card ${template.id === item.id ? "active" : ""}`} onClick={() => loadTemplate(item.id)}><span className={`vault-preview preview-${item.id}`}><span /><i /><b /></span><span className="vault-card-info"><strong>{item.title}</strong><small>{item.category}</small></span><span className="vault-open"><Copy size={14} /></span></button>)}</div></section>
+          <section className="vault-section" id="framework-vault"><div className="vault-section-heading"><div><span className="studio-eyebrow">START WITH A PROVEN STORY</span><h2>Framework vault <span>6 ready-to-edit templates</span></h2></div><button onClick={scrollToVault}>Browse all <ArrowRight size={14} /></button></div><div className="vault-grid">{templates.map((item) => <button key={item.id} className={`vault-card ${template.id === item.id ? "active" : ""}`} onClick={() => loadTemplate(item.id)}><span className={`vault-preview preview-${item.id}`}><span /><i /><b /></span><span className="vault-card-info"><strong>{item.title}</strong><small>{item.category}</small></span><span className="vault-open"><Copy size={14} /></span></button>)}</div></section>
           <footer className="studio-footer"><span><span className="save-dot" /> Private by default · Drafts stay on this device</span><span>Educational visuals only · Not financial advice</span></footer>
         </div>
       </main>
@@ -1162,32 +1164,41 @@ export function Studio() {
         }}>
           <section className="upgrade-modal" role="dialog" aria-modal="true" aria-labelledby="upgrade-modal-title">
             <div className="upgrade-modal-heading">
-              <div><span className="studio-eyebrow">CREATE WITHOUT LIMITS</span><h2 id="upgrade-modal-title">Upgrade to Pro</h2><p>{upgradeFeature ? `${upgradeFeature} is included with Lifetime Pro.` : "Unlock every creator export on this device."}</p></div>
+              <div><span className="studio-eyebrow">CREATE WITHOUT LIMITS</span><h2 id="upgrade-modal-title">{isPro ? "Lifetime Pro active" : "Upgrade to Pro"}</h2><p>{isPro ? "Lifetime Pro is active on this device. All creator exports are unlocked." : isTrialActive ? "Your Pro preview is active. Upgrade for permanent, unlimited access." : upgradeFeature ? `${upgradeFeature} is included with Lifetime Pro.` : "Unlock every creator export on this device."}</p></div>
               <button aria-label="Close upgrade modal" onClick={() => setIsUpgradeModalOpen(false)}><X size={18} /></button>
             </div>
-            <div className="plan-comparison">
-              <article className="plan-card">
-                <span>FREE</span>
-                <h3>$0</h3>
-                <p>3 standard PNG exports per month</p>
-                <ul><li>Single-slide PNG</li><li>Finance Visual Studio watermark</li><li>Monthly export reset</li></ul>
-              </article>
-              <article className="plan-card pro">
-                <span>LIFETIME PRO</span>
-                <h3>$19 <small>one-time</small></h3>
-                <p>Unlimited creator exports</p>
-                <ul><li>Batch ZIP + transparent PNG</li><li>Animated WebM exports</li><li>Custom Brand Kits + watermark removal</li></ul>
-              </article>
-            </div>
-            <a className="checkout-cta" href={checkoutUrl} target="_blank" rel="noopener noreferrer">Get Lifetime Pro Access — $19 <ArrowRight size={15} /></a>
-            <div className="license-section">
-              <label htmlFor="license-key">Already purchased? Enter your Gumroad license key</label>
-              <div><input id="license-key" aria-label="Gumroad license key" value={licenseKey} maxLength={256} placeholder="Paste the key from your Gumroad receipt" onChange={(event) => setLicenseKey(event.target.value)} /><button onClick={activateLicense} disabled={isVerifyingLicense}>{isVerifyingLicense ? "Checking…" : "Unlock Pro"}</button></div>
-              {licenseError && <p role="alert">{licenseError}</p>}
-            </div>
-            <button className="trial-button" onClick={startTrial} disabled={trialUsed}>
-              <Clapperboard size={15} /> {trialUsed ? "Preview Pro already used" : "Preview Pro (5 Mins)"}
-            </button>
+            {isPro ? (
+              <div className="pro-active-panel" role="status">
+                <strong>Lifetime Pro unlocked</strong>
+                <p>Unlimited PNG, SVG, WebM, and storyboard ZIP exports are available in this browser, along with custom brand kits and watermark-free designs.</p>
+              </div>
+            ) : (
+              <>
+                <div className="plan-comparison">
+                  <article className="plan-card">
+                    <span>FREE</span>
+                    <h3>$0</h3>
+                    <p>3 standard PNG exports per month</p>
+                    <ul><li>Single-slide PNG</li><li>Finance Visual Studio watermark</li><li>Monthly export reset</li></ul>
+                  </article>
+                  <article className="plan-card pro">
+                    <span>LIFETIME PRO</span>
+                    <h3>$19 <small>one-time</small></h3>
+                    <p>Unlimited creator exports</p>
+                    <ul><li>Batch ZIP + transparent PNG</li><li>Animated WebM exports</li><li>Custom Brand Kits + watermark removal</li></ul>
+                  </article>
+                </div>
+                <a className="checkout-cta" href={checkoutUrl} target="_blank" rel="noopener noreferrer">Get Lifetime Pro Access — $19 <ArrowRight size={15} /></a>
+                <div className="license-section">
+                  <label htmlFor="license-key">Already purchased? Enter your Gumroad license key</label>
+                  <div><input id="license-key" aria-label="Gumroad license key" value={licenseKey} maxLength={256} placeholder="Paste the key from your Gumroad receipt" onChange={(event) => setLicenseKey(event.target.value)} /><button onClick={activateLicense} disabled={isVerifyingLicense}>{isVerifyingLicense ? "Checking…" : "Unlock Pro"}</button></div>
+                  {licenseError && <p role="alert">{licenseError}</p>}
+                </div>
+                <button className="trial-button" onClick={startTrial} disabled={trialUsed}>
+                  <Clapperboard size={15} /> {trialUsed ? "Preview Pro already used" : "Preview Pro (5 Mins)"}
+                </button>
+              </>
+            )}
             <small className="upgrade-privacy">Gumroad checks your license. Pro stays unlocked in this browser.</small>
           </section>
         </div>
