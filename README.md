@@ -65,7 +65,11 @@ npm run build
 
 ## Cloudflare Worker deployment
 
-`wrangler.jsonc` defines the deployed Worker as `finance-visual-framework-studio`. Its `WORKER_SELF_REFERENCE` service binding uses the exact same Worker name, so the initial deployment does not reference a nonexistent Worker.
+`wrangler.jsonc` defines the deployed Worker as `finance-visual-framework-studio`. Its `WORKER_SELF_REFERENCE` service binding uses the exact same Worker name. The Cloudflare OpenNext adapter generates `.open-next/worker.js` and `.open-next/assets` from the Next.js build.
+
+For Cloudflare Workers Builds, set the **Build command** to `npm run build:worker` and the **Deploy command** to `npx wrangler deploy`. The adapter build command runs `next build` and prepares the Worker output before Wrangler deploys it. Set `NEXT_PUBLIC_CHECKOUT_URL` and `NEXT_PUBLIC_PRO_UNLOCK_CODES` as build variables if you need to override their source defaults.
+
+Run `npm run preview` to preview locally in the Workers runtime or `npm run deploy` to build and deploy from a machine authenticated with Wrangler.
 
 The public checkout and license defaults are:
 
