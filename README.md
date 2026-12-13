@@ -63,4 +63,15 @@ npm run lint
 npm run build
 ```
 
+## Cloudflare Worker deployment
+
+`wrangler.jsonc` defines the deployed Worker as `finance-visual-framework-studio`. Its `WORKER_SELF_REFERENCE` service binding uses the exact same Worker name, so the initial deployment does not reference a nonexistent Worker.
+
+The public checkout and license defaults are:
+
+```env
+NEXT_PUBLIC_CHECKOUT_URL=https://zainamjad3.gumroad.com/l/fxfvog
+NEXT_PUBLIC_PRO_UNLOCK_CODES=FVS-PRO-2026
+```
+
 All figures are illustrative, not financial advice, investment recommendations, or guarantees of future returns. Review each scene and its assumptions before publishing.
