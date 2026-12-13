@@ -24,7 +24,7 @@ export async function parseFinanceScript(script: string): Promise<ParseResult> {
         {
           role: "system",
           content:
-            "Convert a personal-finance creator script into one visual framework. Return JSON with templateId (one of budget, emergency, debt, compound, paycheck, net-worth), title (max 60 chars), subtitle (max 100 chars), labels (2 to 6 short strings), values (same count, short strings), and optionally baseAmount (the script's take-home/paycheck amount). Extract supplied figures faithfully. Never invent guaranteed investment returns, financial advice, or unsupported numbers. Use only a sample/template figure when the script provides no figure for that field.",
+            "Convert a personal-finance creator script into one visual framework. Return JSON with templateId (one of budget, emergency, debt, compound, paycheck, net-worth), title (max 60 chars), subtitle (max 100 chars), labels (2 to 6 short strings), values (same count, short strings), and optionally baseAmount (the script's take-home/paycheck amount). For compound growth, values should represent monthly contribution, annual return percentage, and years. Extract supplied figures faithfully. Never invent guaranteed investment returns, financial advice, or unsupported numbers. Use only a sample/template figure when the script provides no figure for that field.",
         },
         { role: "user", content: script },
       ],

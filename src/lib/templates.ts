@@ -1,5 +1,5 @@
 export type TemplateId = "budget" | "emergency" | "debt" | "compound" | "paycheck" | "net-worth";
-export type DiagramRatio = "landscape" | "portrait";
+export type DiagramRatio = "landscape" | "portrait" | "carousel";
 
 export type FrameworkTemplate = {
   id: TemplateId;
@@ -10,6 +10,7 @@ export type FrameworkTemplate = {
   labels: string[];
   values: string[];
   baseAmount?: string;
+  monthlyPayment?: string;
 };
 
 export const templates: FrameworkTemplate[] = [
@@ -31,6 +32,8 @@ export const templates: FrameworkTemplate[] = [
     description: "A six-step path to a more confident emergency fund.",
     labels: ["Starter cushion", "One month", "Three months", "Halfway there", "Six months", "Keep growing"],
     values: ["$1,000", "$4,000", "$12,000", "$16,000", "$24,000", "$30,000"],
+    baseAmount: "$4,000",
+    monthlyPayment: "$400",
   },
   {
     id: "debt",
@@ -40,15 +43,17 @@ export const templates: FrameworkTemplate[] = [
     description: "Compare two common payoff strategies side by side.",
     labels: ["Snowball", "Avalanche"],
     values: ["$2,400", "19.9%"],
+    baseAmount: "$10,000",
+    monthlyPayment: "$500",
   },
   {
     id: "compound",
     title: "Time is your superpower",
-    subtitle: "What steady investing can look like over time.",
+    subtitle: "A monthly habit can grow with time.",
     category: "INVESTING",
-    description: "See how regular growth can build on itself.",
-    labels: ["Starting amount", "Annual return", "Time invested"],
-    values: ["$10,000", "8%", "20 years"],
+    description: "Explore a monthly contribution and illustrative growth.",
+    labels: ["Monthly contribution", "Annual return", "Time invested"],
+    values: ["$250", "8%", "20 years"],
   },
   {
     id: "paycheck",
@@ -77,7 +82,9 @@ export const sampleScripts = {
   emergency:
     "Start your emergency fund with a $1,000 starter cushion. Then build toward one month of expenses, around $4,000, three months at $12,000, and eventually six months or $24,000. Even small automatic transfers count.",
   compound:
-    "Imagine investing $10,000 and earning an average 8% annual return. After 10 years it could grow to around $21,600; after 20 years, around $46,600. Returns vary and are never guaranteed, but time can make a difference.",
+    "Imagine contributing $250 every month and earning an illustrative 8% annual return. After 20 years, the account could grow significantly through compounding. The total depends on the return actually earned, which is never guaranteed.",
+  longform:
+    "What would you do with your next paycheck if every dollar already had a job? A simple plan can make the month feel less stressful without asking you to be perfect.\n\nStart with your take-home pay. If you bring home $5,000, a 50/30/20 split sets aside $2,500 for needs, $1,500 for wants, and $1,000 for savings or debt. Treat those percentages as a starting point, not a rule you have to force onto your life.\n\nBefore investing, build a small emergency cushion. If your monthly expenses are $4,000, one month of essentials is a useful first milestone. Over time, many people aim for three to six months of expenses, adjusted for their situation. Saving $400 each month gets you to a six-month cushion in about 60 months, before interest.\n\nOnce your budget is stable, consistency can matter more than trying to time the market. For illustration, investing $250 a month for 20 years at an assumed 8% annual return could grow through compounding. That example is not a forecast—returns vary, and investments can lose value.\n\nThe takeaway: choose one realistic next step, automate it if you can, and revisit your plan when life changes. Small decisions repeated over time can make your financial picture easier to understand.",
 } as const;
 
 export function getTemplate(id: TemplateId): FrameworkTemplate {

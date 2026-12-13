@@ -1,28 +1,60 @@
 # Mintframe — Finance Visual Framework Studio
 
-Mintframe turns short personal-finance scripts into editable, creator-ready framework diagrams. The demo parser and all six templates work locally without an API key.
-
-## Features
-
-- **Script to framework:** Paste a script or choose a preloaded budget, emergency-fund, or compound-growth sample. The local parser classifies the topic and extracts percentage, currency, and time figures into a structured diagram.
-- **Six-template vault:** 50/30/20 budget, six-step emergency fund, debt snowball vs. avalanche, compound growth, paycheck allocation, and net-worth milestones.
-- **Live customizer:** Edit the title, subtitle, labels, and figures; choose an accent/canvas color, currency symbol, and 16:9 or 9:16 layout.
-- **One-click exports:** Download clean SVG or 2× PNG files generated in the browser.
-- **Optional AI adapter:** Configure an OpenAI-compatible chat-completions API for script interpretation. The browser never receives the API key.
-
-## Requirements
-
-- Node.js 20.9 or newer
-- npm
+Mintframe turns a finance script into a sequenced set of editable, publication-ready visuals. The storyboard splitter, templates, math, and exports work locally without an API key.
 
 ## Run locally
+
+Requirements: Node.js 20.9 or newer and npm.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open [http://localhost:3000](http://localhost:3000). If that port is in use, Next.js prints the alternate local URL.
+
+## Create a storyboard
+
+1. Paste a Short or YouTube script, or load the prefilled multi-paragraph 60-second sample.
+2. Select **Generate storyboard**. Mintframe creates 4–8 ordered scenes: a hook, framework visuals matched to script topics, and a takeaway.
+3. Select a scene in the strip to edit it. Use the up/down arrows to reorder, the trash icon to delete, or **Add scene** to make another editable slide.
+4. Choose **16:9 YouTube Slide**, **9:16 Shorts / Reels**, or **4:5 Carousel** in the canvas bar. Layouts reflow for the selected format.
+5. Customize the title, labels, numbers, palette, and currency. Scene edits and the active draft save automatically in this browser.
+
+## Brand kits
+
+Open **Brand kits** to configure or apply a channel preset across every storyboard scene. Four starter themes are included: Midnight Wealth, Clean Editorial Light, Emerald Mint, and Warm Paper. Each kit can store primary, secondary, accent, and background colors; a Modern Sans, Editorial Serif, or Tabular Mono pairing; a default currency; and an optional watermark handle. Save, apply, and remove custom kits in the drawer.
+
+## Finance math
+
+- **Budget and paycheck:** Enter take-home pay and edit percentages. The visuals recalculate each category amount and proportional bar.
+- **Compound growth:** Edit monthly contribution, annual return, and years. The chart plots annual values and shows projected value, total contributions, and estimated interest. The example assumes end-of-month contributions and a constant annual rate divided into monthly periods.
+- **Emergency fund:** Enter monthly expenses and monthly savings. Milestones recalculate from expenses, and the time-to-six-month goal is estimated as target divided by monthly savings, without interest.
+- **Debt payoff:** Enter a balance, monthly payment, and APR. The estimate applies monthly interest before each payment; it excludes fees and other account-specific terms.
+
+## Preview and export
+
+- **Play Animation** previews growing bars, drawing growth curves, and counting values over 2.5 seconds.
+- **SVG** downloads a crisp vector slide.
+- **PNG** downloads a 2× raster slide. Enable **Transparent background** to omit the canvas fill and export an alpha channel.
+- **WebM** records a 2.5-second motion graphic locally using Canvas capture and `MediaRecorder`. Use a current browser with WebM recording support; MP4 export is not included.
+- **Download All Slides (.ZIP)** exports each scene as an SVG and 2× PNG, plus a storyboard text file, in one archive.
+
+## Free and Lifetime Pro
+
+The client-side freemium system requires no backend:
+
+- Free users get 3 standard single-slide PNG exports per month. Credits reset automatically by calendar month and are stored in `localStorage`; free PNG files include `Made with Finance Visual Studio` in the corner.
+- Lifetime Pro unlocks unlimited exports, ZIP, transparent PNG, WebM, custom Brand Kits, and watermark removal. The `Upgrade to Pro` modal opens for gated actions or when monthly credits run out.
+- Enter a valid license key to save `isPro: true` on the current device. The default local key is `FVS-PRO-2026`; set `NEXT_PUBLIC_PRO_UNLOCK_CODES` to a comma-separated list of keys if needed.
+- **Preview Pro (5 Mins)** activates a one-time, 5-minute local trial. It is stored in `localStorage` and cannot be restarted on that device.
+- The checkout CTA uses `NEXT_PUBLIC_CHECKOUT_URL` when set, otherwise it opens the configured Gumroad checkout.
+
+## Local data and privacy
+
+The storyboard draft, saved brand kits, Pro license, trial, and free export credits use browser `localStorage`; they are not synced to an account or server and may be cleared with browser data. Export a ZIP to keep a portable copy. The storyboard splitter is deterministic and runs in the browser without sending scripts to an AI service.
+
+An optional OpenAI-compatible single-framework endpoint remains available at `POST /api/parse-script`. To configure it, copy `.env.example` to `.env.local` and set `AI_API_KEY`; `AI_BASE_URL` and `AI_MODEL` can be adjusted. Keep the key server-side. The public checkout and license variables are intentionally client-side and are not secret.
 
 ## Verify
 
@@ -31,10 +63,4 @@ npm run lint
 npm run build
 ```
 
-## Optional AI configuration
-
-Copy `.env.example` to `.env.local` and set `AI_API_KEY`. `AI_BASE_URL` and `AI_MODEL` support OpenAI-compatible providers. Without a key, `/api/parse-script` uses deterministic local parsing and all templates, editing, and exports remain available.
-
-## Notes
-
-Creator edits are stored in browser state and reset on reload. Finance figures and example investment growth are illustrative, not financial advice or a guarantee of future performance. Review claims and numbers before publishing.
+All figures are illustrative, not financial advice, investment recommendations, or guarantees of future returns. Review each scene and its assumptions before publishing.
